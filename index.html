@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ouk Chaktrang Trainer</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1><span lang="km">អុកចត្រង្គ</span> Ouk Trainer</h1>
+    <nav id="tabs" aria-label="Main">
+      <button type="button" data-tab="play">Play</button>
+      <button type="button" data-tab="training">Training</button>
+      <button type="button" data-tab="review">Review</button>
+      <button type="button" data-tab="progress">Progress</button>
+    </nav>
+  </header>
+  <main>
+    <section id="play" hidden></section>
+    <section id="training" hidden></section>
+    <section id="review" hidden></section>
+    <section id="progress" hidden></section>
+  </main>
+  <noscript>This app needs JavaScript.</noscript>
+  <p id="boot" class="notice">If this message stays, open the app with start.bat instead of opening index.html directly.</p>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
