@@ -48,15 +48,21 @@ test('king jump: an enemy Touk lining up removes it for good, even through a pie
   assert.ok(!movesFrom(position, 'd1').includes('f2'));
 });
 
-test('Neang jump needs both squares empty and is lost after moving', () => {
+test('Neang jump passes over a piece, needs an empty target, and is lost after moving', () => {
   const position = Position.start();
-  assert.ok(!movesFrom(position, 'e1').includes('e3'));
+  assert.ok(!movesFrom(position, 'e1').includes('e3'), 'e3 is occupied');
   play(position, 'e3e4', 'a6a5');
   assert.ok(movesFrom(position, 'e1').includes('e3'));
   play(position, 'd1e2', 'a5a4');
-  assert.ok(!movesFrom(position, 'e1').includes('e3'), 'e2 is blocked');
+  assert.ok(movesFrom(position, 'e1').includes('e3'), 'its own piece on e2 does not block it');
   play(position, 'e2d1', 'h6h5', 'e1f2', 'h5h4', 'f2e1', 'g6g5');
   assert.ok(!movesFrom(position, 'e1').includes('e3'), 'the Neang has moved');
+});
+
+test('Neang jump: over an enemy piece, for Black too, but never a capture', () => {
+  assert.ok(movesFrom(at('k7/8/8/8/8/8/4n3/K3Q3 w Q'), 'e1').includes('e3'));
+  assert.ok(movesFrom(at('3q3k/3p4/8/8/8/8/8/K7 b q'), 'd8').includes('d6'));
+  assert.ok(!movesFrom(at('k7/8/8/8/8/4n3/8/K3Q3 w Q'), 'e1').includes('e3'));
 });
 
 test('a Trey promotes on rank 6 or rank 3, also by capturing', () => {

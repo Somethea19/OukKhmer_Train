@@ -96,9 +96,10 @@ export function pseudoLegalMoves(position, capturesOnly = false, out = []) {
       case TREY_BORK: addSteps(board, from, DIAGONALS[from], turn, capturesOnly, out); break;
       case NEANG:
         addSteps(board, from, DIAGONALS[from], turn, capturesOnly, out);
-        // First move: two squares forward, and both must be empty.
+        // First move: two squares forward onto an empty square. A piece in
+        // between does not block it.
         if (!capturesOnly && position.jumps & NEANG_JUMP_BIT[turn]
-            && !board[from + step] && !board[from + 2 * step]) {
+            && !board[from + 2 * step]) {
           out.push(encodeMove(from, from + 2 * step, FLAG_JUMP));
         }
         break;

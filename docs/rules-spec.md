@@ -2,7 +2,7 @@
 
 Status: CONFIRMED on 2027-01-01. No open questions.
 
-**Main authority: CT (chaktrang.com)**, chosen by the project owner on 2027-01-01. Where CT states a rule, we follow it even if other sources differ. Other sources only fill gaps.
+**Main authority: CT (chaktrang.com)**, chosen by the project owner on 2027-01-01. Where CT states a rule, we follow it even if other sources differ, unless the owner decides otherwise (marked [O]). Other sources only fill gaps.
 
 The engine must follow this file. If code and this file disagree, one of them is a bug.
 
@@ -11,7 +11,7 @@ The engine must follow this file. If code and this file disagree, one of them is
 | Label | Meaning |
 |---|---|
 | **[CT]** | Stated by the main authority, chaktrang.com |
-| **[O]** | Decided by the project owner, where CT gives no detail |
+| **[O]** | Decided by the project owner, where CT gives no detail or the owner overrides it |
 | **[V]** Verified | Several sources agree, or the federation text says it clearly |
 | **[L]** Likely | Good support, but the wording is ambiguous or only one strong source says it |
 | **[D]** Disputed | Sources contradict each other; we choose a default |
@@ -107,7 +107,8 @@ FED says: "in case of castling and killing, it cannot jump. In the case of castl
 
 - On its first move the Neang may move two squares straight forward. **[CT]**
   - White: e1 to e3. Black: d8 to d6.
-- Both the square in between and the target square must be empty, so it cannot jump over a piece or capture. **[CT]**
+- It may jump over a piece of either colour on the square in between (e2 or d7). **[O]** (Owner's decision, 2027-01-01. This overrides CT, whose rules page says the path must be clear.)
+- The target square must be empty, so it cannot capture with this move. **[CT]**
 - The right is lost when the Neang moves. **[CT]**
 
 ## 6. Check, checkmate and stalemate
@@ -174,6 +175,7 @@ Example: king and two Touk against a lone king is 4 pieces. The count is 5, 6, 7
 |---|---|---|
 | 1 | Does an enemy Touk lining up with the king cancel its jump for good? | Yes |
 | 2 | May the king jump only into the next row? | Yes: b2 or f2 for White, c7 or g7 for Black |
+| 3 | May the Neang jump over a piece on its first move? | Yes, but only onto an empty square |
 
 ## 10. Outside the first version
 
