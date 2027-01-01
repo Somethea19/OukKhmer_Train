@@ -28,6 +28,10 @@ async function run(mode, action) {
 export const saveGame = (record) => run('readwrite', (store) => store.put(record));
 export const loadGames = async () => (await run('readonly', (store) => store.getAll())).reverse();
 export const deleteGame = (id) => run('readwrite', (store) => store.delete(id));
+export async function deleteGameFrom(date) {
+  const game = (await loadGames()).find((g) => g.date === date);
+  if (game) await deleteGame(game.id);
+}
 export const replaceGames = (games) => run('readwrite', (store) => {
   store.clear();
   let last;

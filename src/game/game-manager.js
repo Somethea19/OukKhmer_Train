@@ -59,9 +59,14 @@ export class Game {
     this.counts.push(this.position.count);
   }
 
+  // Takes back the last decision: a resignation or accepted draw if there was
+  // one, otherwise the last move.
   undo() {
+    if (this.ending) {
+      this.ending = null;
+      return true;
+    }
     if (!this.moves.length) return false;
-    this.ending = null;
     this.moves.pop();
     this.texts.pop();
     this.counts.pop();

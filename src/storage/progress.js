@@ -52,7 +52,7 @@ export class Progress {
   }
 
   // score: 1 win, 0.5 draw, 0 loss. Returns the rating change.
-  recordGame({ score, opponent, opponentRating, rated }) {
+  recordGame({ score, opponent, opponentRating, rated, date = Date.now() }) {
     const d = this.data;
     if (score === 1) d.wins++; else if (score === 0) d.losses++; else d.draws++;
     const before = d.rating;
@@ -60,10 +60,25 @@ export class Progress {
       d.rating = updateRating(d.rating, opponentRating, score, d.ratedGames);
       d.ratedGames++;
     }
-    d.recent.push({ date: Date.now(), score, opponent, rated, rating: d.rating });
+    d.recent.push({ date, score, opponent, rated, rating: d.rating });
     d.recent = d.recent.slice(-30);
     this.save();
     return d.rating - before;
+  }
+
+  // Removes the newest result again, because its game was undone and goes on.
+  takeBackGame(date) {
+    const d = this.data;
+    const last = d.recent.at(-1);
+    if (!last || last.date !== date) return false;
+    d.recent.pop();
+    if (last.score === 1) d.wins--; else if (last.score === 0) d.losses--; else d.draws--;
+    if (last.rated) {
+      d.rating = d.recent.at(-1)?.rating ?? START_RATING;
+      d.ratedGames--;
+    }
+    this.save();
+    return true;
   }
 
   get totalGames() { return this.data.wins + this.data.losses + this.data.draws; }

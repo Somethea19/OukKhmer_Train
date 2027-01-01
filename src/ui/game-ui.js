@@ -5,7 +5,7 @@ import { colorName } from '../game/pieces.js';
 import { AiClient } from '../ai/ai-client.js';
 import { LEVELS, adaptiveRating, countDecision } from '../ai/adaptive-ai.js';
 import { currentGame } from '../storage/progress.js';
-import { saveGame } from '../storage/game-history.js';
+import { saveGame, deleteGameFrom } from '../storage/game-history.js';
 import { BoardView } from './board-ui.js';
 import { pieceSvg } from './pieces-svg.js';
 import { suggestionView, verdictView } from './coach-view.js';
@@ -36,6 +36,7 @@ export class PlayScreen {
       this.config = saved.config;
       this.assisted = saved.assisted;
       this.recordId = saved.recordId;
+      this.resultDate = saved.resultDate ?? null;
       this.afterChange();
     } catch {
       this.newGame();
@@ -104,6 +105,7 @@ export class PlayScreen {
     this.game = new Game(start, { autoCount: auto });
     this.assisted = Boolean(start); // practice positions never change the rating
     this.recordId = null;
+    this.resultDate = null; // identifies this game's saved result
     this.ratingChange = null;
     this.ai.cancel();
     this.coachBox.replaceChildren();
@@ -133,7 +135,7 @@ export class PlayScreen {
   store() {
     currentGame.save({
       game: this.game.save(), ending: this.game.ending, config: this.config,
-      assisted: this.assisted, recordId: this.recordId,
+      assisted: this.assisted, recordId: this.recordId, resultDate: this.resultDate,
     });
   }
 
@@ -167,34 +169,52 @@ export class PlayScreen {
     const { status } = this.game;
     if (this.recordId || !this.game.moves.length) return;
     this.recordId = 'saving';
+    const date = Date.now();
+    this.resultDate = date;
     const { side, opponent, rating, name } = this.config;
     const score = status.winner === null ? 0.5 : status.winner === side ? 1 : 0;
     if (opponent === 'ai' && !name) {
       const rated = !this.assisted;
-      const change = this.app.progress.recordGame({ score, opponent: this.opponentName, opponentRating: rating, rated });
+      const change = this.app.progress.recordGame({ score, opponent: this.opponentName, opponentRating: rating, rated, date });
       this.ratingChange = rated ? change : null;
     }
+    let id = 'unsaved';
     try {
-      this.recordId = await saveGame({
-        date: Date.now(), game: this.game.save(), you: opponent === 'human' ? null : side,
+      this.saving = saveGame({
+        date, game: this.game.save(), you: opponent === 'human' ? null : side,
         opponent: name ? `${name}, ${this.opponentName}` : this.opponentName,
         result: status.result, winner: status.winner, reason: status.reason,
       });
-    } catch {
-      this.recordId = 'unsaved';
-    }
+      id = await this.saving;
+    } catch { /* the game stays unsaved */ }
+    if (this.resultDate !== date) return; // undone or replaced in the meantime
+    this.recordId = id;
     this.store();
     this.render();
   }
 
+  // Also works after the game has ended: the result is removed and play goes on.
   undo() {
     this.ai.cancel();
+    if (this.game.status.over) this.takeBackResult();
+    const decision = this.game.ending !== null; // resigned or accepted a draw
     this.game.undo();
-    while (this.isComputerTurn() && this.game.moves.length) this.game.undo();
+    while (!decision && this.isComputerTurn() && this.game.moves.length) this.game.undo();
     if (this.config.opponent === 'ai') this.assisted = true;
     this.arrows = [];
     this.coachBox.replaceChildren();
     this.afterChange();
+  }
+
+  takeBackResult() {
+    const date = this.resultDate;
+    this.recordId = null;
+    this.resultDate = null;
+    this.ratingChange = null;
+    if (!date) return;
+    this.app.progress.takeBackGame(date);
+    // Wait for an unfinished save, so that there is something to delete.
+    Promise.resolve(this.saving).then(() => deleteGameFrom(date)).catch(() => {});
   }
 
   async suggest() {
@@ -293,12 +313,14 @@ export class PlayScreen {
     const [title, extra] = this.statusText();
     const mode = this.config.opponent === 'human' ? '' : this.config.name ? 'Practice' : this.assisted ? 'Unrated, because you used help' : 'Rated';
     this.statusBox.replaceChildren(el('p', { class: 'big' }, title), extra ? el('p', {}, extra.trim()) : '',
+      status.over ? el('p', {}, `Changed your mind? Undo ${game.ending ? 'this decision' : 'your last move'} and keep playing.`) : '',
       el('p', { class: 'muted' }, [this.config.name, this.opponentName, mode].filter(Boolean).join(' · ')));
     this.renderCount();
 
     const moved = game.moves.length > 0;
     this.actions.replaceChildren(...(status.over
-      ? [typeof this.recordId === 'number' ? button('Review this game', () => this.app.reviewGame(this.recordId), { class: 'btn primary' }) : null,
+      ? [button('Undo', () => this.undo()),
+        typeof this.recordId === 'number' ? button('Review this game', () => this.app.reviewGame(this.recordId), { class: 'btn primary' }) : null,
         button('Play again', () => this.newGame(this.config.name ? { start: game.start, ...this.config } : {}))]
       : [button('Suggest a move', () => this.suggest(), { disabled: waiting }),
         button('Check my last move', () => this.checkLastMove(), { disabled: waiting || !moved }),

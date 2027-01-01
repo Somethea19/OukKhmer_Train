@@ -36,3 +36,4 @@ node tools/generate-puzzles.js 7 60 mates    # look for new puzzles for 60 secon
 - Progress belongs to one browser. Use Progress > Save a backup before clearing browser data.
 - The strength number is this app's own scale, not an official rating.
 - Using Suggest or Undo makes a game unrated.
+- Undo also works after a game has ended. The old result is removed from your statistics and saved games, and the game goes on.

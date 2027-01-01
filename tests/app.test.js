@@ -50,6 +50,35 @@ test('counting: start, stop, restart, undo and accepting a draw', () => {
   assert.deepEqual(game.legalMoves(), []);
 });
 
+test('undo after the end: a resignation is withdrawn, a checkmate is taken back', () => {
+  const game = new Game();
+  play(game, 'd3d4');
+  game.resign(1);
+  assert.ok(game.undo());
+  assert.equal(game.status.over, false);
+  assert.equal(game.moves.length, 1);
+  const mate = new Game('k7/8/1K6/8/8/8/8/7R w -');
+  play(mate, 'h1h8');
+  assert.equal(mate.status.reason, 'checkmate');
+  assert.ok(mate.undo());
+  assert.equal(mate.status.over, false);
+  assert.ok(mate.legalMoves().length > 0);
+});
+
+test('taking back a result restores the statistics', () => {
+  const progress = new Progress(memory());
+  const start = JSON.stringify(progress.data);
+  const game = { opponent: 'x', opponentRating: 900, rated: true };
+  progress.recordGame({ ...game, score: 0, date: 1 });
+  const first = JSON.stringify(progress.data);
+  progress.recordGame({ ...game, score: 1, date: 2 });
+  assert.equal(progress.takeBackGame(1), false, 'only the newest result');
+  assert.ok(progress.takeBackGame(2));
+  assert.equal(JSON.stringify(progress.data), first);
+  assert.ok(progress.takeBackGame(1));
+  assert.equal(JSON.stringify(progress.data), start);
+});
+
 test('a lone king only counts by itself when that option is on', () => {
   assert.equal(new Game('k7/8/8/8/8/8/8/KR6 b -').position.count.value, 3);
   const manual = new Game('k7/8/8/8/8/8/8/KR6 b -', { autoCount: [true, false] });
